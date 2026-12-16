@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Anton", Impact, "Arial Black", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-studio: #F6F6F3;
+  --color-ink: #111111;
+  --color-olive: #4A523B;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F6F6F3;
+    color: #111111;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #F6F6F3;
+    color: #111111;
+  }
+}
