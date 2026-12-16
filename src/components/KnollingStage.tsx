@@ -12,6 +12,11 @@ interface GearLayerConfig {
   src: string;
   alt: string;
   className: string;
+  // Mid-flight curved arc waypoint (at assemblyProgress = 0.45)
+  arcX: number;
+  arcY: number;
+  arcRotate: number;
+  // Final tucked compartment target (at assemblyProgress = 1)
   tuckX: number;
   tuckY: number;
   tuckRotate: number;
@@ -26,10 +31,13 @@ const GEAR_LAYERS: GearLayerConfig[] = [
     src: '/assets/gear-laptop.png',
     alt: '16-inch aluminum workstation laptop',
     className: 'left-[1%] top-[7.5%] w-[24.2%]',
-    tuckX: 115,
+    arcX: 62,
+    arcY: -38,
+    arcRotate: -9,
+    tuckX: 155,
     tuckY: 42,
-    tuckRotate: -5,
-    tuckScale: 0.74,
+    tuckRotate: -4,
+    tuckScale: 0.68,
     depth: 1.55,
   },
   {
@@ -38,10 +46,13 @@ const GEAR_LAYERS: GearLayerConfig[] = [
     src: '/assets/gear-bottle.png',
     alt: '32oz matte black insulated flask',
     className: 'left-[7.5%] top-[34.5%] w-[9.8%]',
-    tuckX: 95,
-    tuckY: 16,
-    tuckRotate: 4,
-    tuckScale: 0.8,
+    arcX: 34,
+    arcY: -22,
+    arcRotate: 8,
+    tuckX: 120,
+    tuckY: 24,
+    tuckRotate: 3,
+    tuckScale: 0.72,
     depth: 1.35,
   },
   {
@@ -50,10 +61,13 @@ const GEAR_LAYERS: GearLayerConfig[] = [
     src: '/assets/gear-tech-pouch.png',
     alt: 'Quick-access ballistic tech pouch',
     className: 'left-[1.2%] top-[68.5%] w-[24.1%]',
-    tuckX: 118,
-    tuckY: -48,
-    tuckRotate: 5,
-    tuckScale: 0.76,
+    arcX: 48,
+    arcY: 18,
+    arcRotate: 10,
+    tuckX: 150,
+    tuckY: -56,
+    tuckRotate: 4,
+    tuckScale: 0.7,
     depth: 1.75,
   },
   {
@@ -62,10 +76,13 @@ const GEAR_LAYERS: GearLayerConfig[] = [
     src: '/assets/gear-camera-cube.png',
     alt: 'Rangefinder camera module',
     className: 'left-[72.8%] top-[9.2%] w-[20.2%]',
-    tuckX: -118,
-    tuckY: 46,
-    tuckRotate: 7,
-    tuckScale: 0.76,
+    arcX: -56,
+    arcY: -34,
+    arcRotate: 11,
+    tuckX: -158,
+    tuckY: 54,
+    tuckRotate: 5,
+    tuckScale: 0.7,
     depth: 1.65,
   },
   {
@@ -73,10 +90,13 @@ const GEAR_LAYERS: GearLayerConfig[] = [
     src: '/assets/gear-headphones.png',
     alt: 'Matte black studio headphones',
     className: 'left-[74.8%] top-[29.5%] w-[23.8%]',
-    tuckX: -125,
-    tuckY: 14,
-    tuckRotate: -6,
-    tuckScale: 0.74,
+    arcX: -62,
+    arcY: -16,
+    arcRotate: -10,
+    tuckX: -164,
+    tuckY: 18,
+    tuckRotate: -4,
+    tuckScale: 0.68,
     depth: 1.45,
   },
   {
@@ -84,10 +104,13 @@ const GEAR_LAYERS: GearLayerConfig[] = [
     src: '/assets/gear-notebook.png',
     alt: 'Field notebook, GaN charger, and pen',
     className: 'left-[74.5%] top-[61.5%] w-[17.7%]',
-    tuckX: -115,
-    tuckY: -48,
-    tuckRotate: -5,
-    tuckScale: 0.76,
+    arcX: -54,
+    arcY: 22,
+    arcRotate: -9,
+    tuckX: -154,
+    tuckY: -52,
+    tuckRotate: -4,
+    tuckScale: 0.7,
     depth: 1.8,
   },
 ];
@@ -98,8 +121,6 @@ interface KnollingGearLayerProps {
   mouseX?: MotionValue<number>;
   mouseY?: MotionValue<number>;
   isHighlighted?: boolean;
-  isDimmed?: boolean;
-  onSelect?: () => void;
 }
 
 function KnollingGearLayer({
@@ -108,17 +129,42 @@ function KnollingGearLayer({
   mouseX,
   mouseY,
   isHighlighted,
-  isDimmed,
-  onSelect,
 }: KnollingGearLayerProps) {
-  const tx = useTransform(assemblyProgress, [0, 1], [0, layer.tuckX]);
-  const ty = useTransform(assemblyProgress, [0, 1], [0, layer.tuckY]);
-  const rot = useTransform(assemblyProgress, [0, 1], [0, layer.tuckRotate]);
-  const scl = useTransform(assemblyProgress, [0, 1], [1, layer.tuckScale]);
-  const layerOpacity = useTransform(assemblyProgress, [0, 0.85, 1], [1, 0.92, 0.25]);
+  // Smooth 4-keyframe curved trajectory into the backpack
+  const tx = useTransform(
+    assemblyProgress,
+    [0, 0.45, 0.85, 1],
+    [0, layer.arcX, layer.tuckX * 0.96, layer.tuckX],
+  );
+  const ty = useTransform(
+    assemblyProgress,
+    [0, 0.45, 0.85, 1],
+    [0, layer.arcY, layer.tuckY * 0.92, layer.tuckY],
+  );
+  const rot = useTransform(
+    assemblyProgress,
+    [0, 0.45, 0.85, 1],
+    [0, layer.arcRotate, layer.tuckRotate, layer.tuckRotate],
+  );
+  const scl = useTransform(
+    assemblyProgress,
+    [0, 0.45, 0.85, 1],
+    [1, 0.92, layer.tuckScale, layer.tuckScale * 0.9],
+  );
+  const layerOpacity = useTransform(
+    assemblyProgress,
+    [0, 0.68, 0.9, 1],
+    [1, 0.96, 0.35, 0],
+  );
 
-  const mx = useTransform(() => (mouseX ? mouseX.get() * layer.depth : 0));
-  const my = useTransform(() => (mouseY ? mouseY.get() * layer.depth : 0));
+  // Mouse parallax fades out as items tuck into the pack
+  const parallaxWeight = useTransform(assemblyProgress, [0, 0.6], [1, 0]);
+  const mx = useTransform(() =>
+    mouseX ? mouseX.get() * layer.depth * parallaxWeight.get() : 0,
+  );
+  const my = useTransform(() =>
+    mouseY ? mouseY.get() * layer.depth * parallaxWeight.get() : 0,
+  );
 
   return (
     <motion.div
@@ -131,22 +177,16 @@ function KnollingGearLayer({
         translateX: mx,
         translateY: my,
       }}
-      onClick={onSelect}
-      className={`absolute ${layer.className} will-change-transform ${
-        onSelect ? 'cursor-pointer' : 'pointer-events-none'
-      }`}
+      className={`absolute ${layer.className} will-change-transform pointer-events-none`}
     >
-      <motion.img
+      <img
         src={layer.src}
         alt={layer.alt}
         draggable={false}
-        animate={{
-          scale: isHighlighted ? 1.07 : 1,
-          opacity: isDimmed ? 0.45 : 1,
-        }}
-        transition={{ type: 'spring', stiffness: 280, damping: 24 }}
         className={`w-full h-auto block select-none transition-[filter] duration-300 ${
-          isHighlighted ? 'drop-shadow-[0_12px_24px_rgba(74,82,59,0.38)]' : ''
+          isHighlighted
+            ? 'drop-shadow-[0_14px_26px_rgba(74,82,59,0.45)]'
+            : 'drop-shadow-[0_12px_20px_rgba(17,17,17,0.08)]'
         }`}
       />
     </motion.div>
@@ -156,6 +196,8 @@ function KnollingGearLayer({
 interface KnollingStageProps {
   colorway: Colorway;
   assemblyProgress: MotionValue<number>;
+  calloutProgress?: MotionValue<number>;
+  hotspotProgress?: MotionValue<number>;
   mouseX?: MotionValue<number>;
   mouseY?: MotionValue<number>;
   hotspots?: Hotspot[];
@@ -166,28 +208,66 @@ interface KnollingStageProps {
 export function KnollingStage({
   colorway,
   assemblyProgress,
+  calloutProgress,
+  hotspotProgress,
   mouseX,
   mouseY,
   hotspots,
   activeHotspotId,
   onSelectHotspot,
 }: KnollingStageProps) {
-  const packScale = useTransform(assemblyProgress, [0, 1], [1, 1.05]);
-  const packY = useTransform(assemblyProgress, [0, 1], [0, -8]);
+  const packScale = useTransform(assemblyProgress, [0, 0.55, 1], [1, 1.07, 1.12]);
+  const packY = useTransform(assemblyProgress, [0, 0.55, 1], [0, -6, 0]);
+  const shadowOpacity = useTransform(assemblyProgress, [0, 0.5, 1], [0.06, 0.14, 0.2]);
+  const shadowScale = useTransform(assemblyProgress, [0, 1], [0.85, 1.08]);
+
+  const mxPack = useTransform(() => (mouseX ? mouseX.get() * 0.7 : 0));
+  const myPack = useTransform(() => (mouseY ? mouseY.get() * 0.7 : 0));
+
+  // Technical callout animations (mid-scroll assembly 0.35 - 0.70)
+  const calloutOpacity = useTransform(
+    calloutProgress ?? assemblyProgress,
+    [0, 0.2, 0.5, 0.85, 1],
+    [0, 1, 1, 0.9, 0],
+  );
+  const calloutLeftX = useTransform(
+    calloutProgress ?? assemblyProgress,
+    [0, 0.3, 1],
+    [-22, 0, -10],
+  );
+  const calloutRightX = useTransform(
+    calloutProgress ?? assemblyProgress,
+    [0, 0.3, 1],
+    [22, 0, 10],
+  );
+
+  // Hotspots reveal (landing phase 0.70 - 1.00)
+  const hsOpacity = useTransform(
+    hotspotProgress ?? assemblyProgress,
+    [0, 0.4, 1],
+    [0, 0.8, 1],
+  );
+  const hsScale = useTransform(
+    hotspotProgress ?? assemblyProgress,
+    [0, 0.6, 1],
+    [0.65, 1.04, 1],
+  );
 
   return (
     <div className="relative w-full aspect-[1055/840] select-none">
+      {/* Ground Contact Shadow under the backpack */}
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: shadowOpacity, scale: shadowScale }}
+        className="absolute left-[31%] right-[31%] bottom-[6%] h-[7%] rounded-full bg-[#111111] blur-2xl pointer-events-none z-0"
+      />
+
       {/* Surrounding 6 Independent Gear Modules (z-10 inside stage) */}
-      <div className="absolute inset-0 z-10">
+      <div className="absolute inset-0 z-10 pointer-events-none">
         {GEAR_LAYERS.map((layer) => {
-          const matchedSpot = hotspots?.find((h) => h.id === layer.hotspotId);
           const isHighlighted = Boolean(
             activeHotspotId && layer.hotspotId && activeHotspotId === layer.hotspotId,
           );
-          const isDimmed = Boolean(
-            activeHotspotId && layer.hotspotId !== activeHotspotId,
-          );
-
           return (
             <KnollingGearLayer
               key={layer.id}
@@ -196,12 +276,6 @@ export function KnollingStage({
               mouseX={mouseX}
               mouseY={mouseY}
               isHighlighted={isHighlighted}
-              isDimmed={hotspots ? isDimmed : false}
-              onSelect={
-                matchedSpot && onSelectHotspot
-                  ? () => onSelectHotspot(matchedSpot)
-                  : undefined
-              }
             />
           );
         })}
@@ -212,8 +286,8 @@ export function KnollingStage({
         style={{
           scale: packScale,
           y: packY,
-          x: mouseX,
-          translateY: mouseY,
+          x: mxPack,
+          translateY: myPack,
         }}
         className="absolute left-[25.1%] top-[1.8%] w-[45.7%] z-20 will-change-transform pointer-events-none"
       >
@@ -227,14 +301,79 @@ export function KnollingStage({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-            className="w-full h-auto block select-none"
+            className="w-full h-auto block select-none drop-shadow-[0_18px_32px_rgba(17,17,17,0.14)]"
           />
         </AnimatePresence>
       </motion.div>
 
+      {/* Mid-Scroll Technical Callouts (z-25 inside stage) */}
+      {calloutProgress && (
+        <motion.div
+          style={{ opacity: calloutOpacity }}
+          className="absolute inset-0 z-25 pointer-events-none hidden sm:block"
+        >
+          {/* Callout 1: 16" SUSPENDED SLEEVE */}
+          <motion.div
+            style={{ x: calloutLeftX }}
+            className="absolute left-[2%] top-[21%] flex items-center gap-2"
+          >
+            <div className="bg-[#F6F6F3]/95 border border-[#111111]/20 px-2.5 py-1.5 shadow-sm">
+              <p className="font-mono text-[9px] tracking-[0.14em] text-[#4A523B] font-semibold">
+                ZONE 01 // PROTECTION
+              </p>
+              <p className="font-mono text-[11px] tracking-[0.08em] text-[#111111] font-bold">
+                16&quot; SUSPENDED SLEEVE
+              </p>
+            </div>
+            <div className="w-10 md:w-16 h-px bg-[#111111]/40 relative">
+              <span className="absolute right-0 -top-[3px] w-1.5 h-1.5 bg-[#4A523B] rounded-full" />
+            </div>
+          </motion.div>
+
+          {/* Callout 2: MAGNETIC CAMERA CUBE */}
+          <motion.div
+            style={{ x: calloutRightX }}
+            className="absolute right-[2%] top-[34%] flex items-center gap-2"
+          >
+            <div className="w-10 md:w-16 h-px bg-[#111111]/40 relative">
+              <span className="absolute left-0 -top-[3px] w-1.5 h-1.5 bg-[#4A523B] rounded-full" />
+            </div>
+            <div className="bg-[#F6F6F3]/95 border border-[#111111]/20 px-2.5 py-1.5 shadow-sm">
+              <p className="font-mono text-[9px] tracking-[0.14em] text-[#4A523B] font-semibold">
+                ZONE 02 // FIDLOCK RAIL
+              </p>
+              <p className="font-mono text-[11px] tracking-[0.08em] text-[#111111] font-bold">
+                MAGNETIC CAMERA CUBE
+              </p>
+            </div>
+          </motion.div>
+
+          {/* Callout 3: 1680D CORDURA */}
+          <motion.div
+            style={{ x: calloutLeftX }}
+            className="absolute left-[4%] bottom-[16%] flex items-center gap-2"
+          >
+            <div className="bg-[#111111] text-[#F6F6F3] px-3 py-1.5 shadow-sm">
+              <p className="font-mono text-[9px] tracking-[0.14em] text-[#F6F6F3]/65">
+                CHASSIS SHELL
+              </p>
+              <p className="font-mono text-[11px] tracking-[0.1em] font-bold">
+                1680D CORDURA® BALLISTIC
+              </p>
+            </div>
+            <div className="w-10 md:w-14 h-px bg-[#111111]/40 relative">
+              <span className="absolute right-0 -top-[3px] w-1.5 h-1.5 bg-[#111111] rounded-full" />
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+
       {/* Interactive Pulsing Hotspots (z-30 inside stage) */}
       {hotspots && onSelectHotspot && (
-        <div className="absolute inset-0 z-30 pointer-events-none">
+        <motion.div
+          style={{ opacity: hsOpacity, scale: hsScale }}
+          className="absolute inset-0 z-30 pointer-events-none"
+        >
           {hotspots.map((spot) => {
             const isActive = activeHotspotId === spot.id;
             return (
@@ -253,7 +392,7 @@ export function KnollingStage({
                   />
                 )}
                 <span
-                  className={`relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 font-mono text-[11px] font-bold transition-all duration-200 ${
+                  className={`relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 font-mono text-[11px] font-bold transition-all duration-200 shadow-md ${
                     isActive
                       ? 'bg-[#4A523B] text-[#F6F6F3] scale-110 ring-4 ring-[#4A523B]/25'
                       : 'bg-[#111111] text-[#F6F6F3] hover:bg-[#4A523B] hover:scale-105'
@@ -264,7 +403,7 @@ export function KnollingStage({
               </button>
             );
           })}
-        </div>
+        </motion.div>
       )}
     </div>
   );

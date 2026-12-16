@@ -15,11 +15,20 @@
     background-color: #F6F6F3;
     color: #111111;
     font-family: var(--font-sans);
+    overflow-x: clip;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: #F6F6F3;
     color: #111111;
   }
 }
+
+.bg-studio-grid {
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+

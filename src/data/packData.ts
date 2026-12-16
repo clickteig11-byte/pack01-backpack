@@ -60,8 +60,8 @@ export const HOTSPOTS: Hotspot[] = [
     description:
       'Elevated 2.5cm off the base floor with dual-density EVA foam and brushed tricot lining. An elastic magnetic retention strap locks 14" to 16" workstations flush against your spine.',
     specs: ['Fits up to 16" MacBook Pro', '2.5cm drop-zone suspension', 'Quick-grab side zip access'],
-    x: 49,
-    y: 28,
+    x: 48,
+    y: 26,
     included: true,
     gearImage: '/assets/gear-laptop.png',
   },
@@ -73,8 +73,8 @@ export const HOTSPOTS: Hotspot[] = [
     description:
       'Snap-in compression-molded EVA cube that locks directly to internal Hypalon rails. Holds a rangefinder or mirrorless body plus two primes without shifting during transit.',
     specs: ['Fidlock V-Buckle rail mount', 'Removable origami dividers', 'Water-resistant ripstop shell'],
-    x: 84,
-    y: 17,
+    x: 54,
+    y: 55,
     addonPrice: 45,
     included: false,
     gearImage: '/assets/gear-camera-cube.png',
@@ -87,8 +87,8 @@ export const HOTSPOTS: Hotspot[] = [
     description:
       'Disappears flat against the 1680D Cordura side wall when empty and expands cleanly to lock a 32oz insulated flask. Lined with closed-cell thermal foil to stop condensation.',
     specs: ['Fits up to 32oz / 1L flasks', 'Closed-cell thermal barrier', 'Drainage grommet at base'],
-    x: 13,
-    y: 49,
+    x: 31,
+    y: 58,
     included: true,
     gearImage: '/assets/gear-bottle.png',
   },
@@ -100,8 +100,8 @@ export const HOTSPOTS: Hotspot[] = [
     description:
       'Stand-alone ballistic nylon pouch with accordion mesh, elastic cable loops, and magnetic SD card slip. Docks inside the front admin bay or detaches for your desk.',
     specs: ['840D ballistic ripstop', 'YKK AquaGuard #5 zip', 'Accordion + mesh pockets'],
-    x: 13,
-    y: 77,
+    x: 47,
+    y: 76,
     addonPrice: 35,
     included: false,
     gearImage: '/assets/gear-tech-pouch.png',
