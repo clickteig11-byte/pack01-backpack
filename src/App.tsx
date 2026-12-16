@@ -17,12 +17,13 @@ import {
   type Hotspot,
 } from './data/packData';
 import { CartDrawer, type CartItem } from './components/CartDrawer';
+import { KnollingStage } from './components/KnollingStage';
 
 export default function App() {
   const heroRef = useRef<HTMLElement>(null);
   const hotspotsRef = useRef<HTMLElement>(null);
 
-  // Scroll parallax for hero
+  // Scroll parallax & knolling assembly for hero
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
@@ -31,13 +32,15 @@ export default function App() {
   const textScale = useTransform(heroScroll, [0, 1], [1, 0.94]);
   const knollingScrollY = useTransform(heroScroll, [0, 1], [0, -70]);
   const knollingScrollScale = useTransform(heroScroll, [0, 1], [1, 1.04]);
+  const heroAssembly = useTransform(heroScroll, [0, 0.85], [0, 1]);
 
-  // Scroll compression for interactive hotspots section
+  // Scroll-scrubbed knolling assembly for interactive hotspots section
   const { scrollYProgress: hotspotScroll } = useScroll({
     target: hotspotsRef,
-    offset: ['start end', 'center center'],
+    offset: ['start end', 'end start'],
   });
-  const knollingInspectScale = useTransform(hotspotScroll, [0, 1], [0.92, 1]);
+  const knollingInspectScale = useTransform(hotspotScroll, [0, 0.45, 1], [0.94, 1, 0.97]);
+  const hotspotAssembly = useTransform(hotspotScroll, [0.05, 0.42, 0.72, 1], [0.75, 0, 0, 0.8]);
 
   // Subtle mouse parallax on hero foreground cutout
   const rawMouseX = useMotionValue(0);
@@ -217,29 +220,58 @@ export default function App() {
             </h1>
           </motion.div>
 
-          {/* z-20: Transparent PNG cutout physically IN FRONT OF the bottom of 'FEEL NOTHING.' */}
+          {/* z-20: Multi-layer transparent PNG knolling assembly physically IN FRONT OF 'FEEL NOTHING.' */}
           <motion.div
             style={{
               y: knollingScrollY,
               scale: knollingScrollScale,
-              x: mouseX,
-              translateY: mouseY,
             }}
             className="relative z-20 pointer-events-none -mt-[7vw] sm:-mt-[6.2vw] md:-mt-[5.8vw] w-[92vw] sm:w-[74vw] md:w-[58vw] lg:w-[46vw] max-w-[740px] mx-auto will-change-transform"
           >
-            <img
-              src="/assets/fg-backpack-knolling.png"
-              alt="PACK 01 24L Olive Cordura backpack unzipped flat-lay with 16-inch laptop, rangefinder camera, insulated bottle, headphones, notebook, and quick-access tech pouch"
-              className="w-full h-auto block select-none"
-              draggable={false}
+            <KnollingStage
+              colorway={selectedColor}
+              assemblyProgress={heroAssembly}
+              mouseX={mouseX}
+              mouseY={mouseY}
             />
           </motion.div>
 
-          {/* z-30: Minimal Subline & Scroll/Buy Anchor at bottom corners */}
+          {/* z-30: Minimal Subline, Live Colorway Switcher & Buy Anchor at bottom corners */}
           <div className="relative z-30 w-full px-5 sm:px-8 lg:px-10 mt-auto pt-4 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
-            <p className="font-mono text-[11px] sm:text-xs tracking-[0.1em] uppercase text-[#111111]/75">
-              24L CORDURA BALLISTIC • WEATHERPROOF
-            </p>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+              <p className="font-mono text-[11px] sm:text-xs tracking-[0.1em] uppercase text-[#111111]/75">
+                24L CORDURA BALLISTIC • WEATHERPROOF
+              </p>
+              <div
+                role="group"
+                aria-label="Select backpack colorway"
+                className="flex items-center gap-2"
+              >
+                {COLORWAYS.map((c) => {
+                  const isActive = selectedColor.id === c.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setSelectedColor(c)}
+                      title={c.name}
+                      aria-label={`Switch colorway to ${c.name}`}
+                      className={`flex items-center gap-1.5 px-2 py-1 border font-mono text-[10px] tracking-[0.08em] uppercase transition-all cursor-pointer ${
+                        isActive
+                          ? 'border-[#111111] bg-[#111111] text-[#F6F6F3]'
+                          : 'border-[#111111]/20 bg-[#F6F6F3]/80 text-[#111111]/75 hover:border-[#111111]'
+                      }`}
+                    >
+                      <span
+                        className="w-2.5 h-2.5 border border-white/25 shrink-0"
+                        style={{ backgroundColor: c.hex }}
+                      />
+                      <span className="hidden md:inline">{c.name.split(' ')[0]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             <div className="flex items-center gap-4">
               <a
                 href="#compartments"
@@ -275,48 +307,32 @@ export default function App() {
                 </h2>
               </div>
               <p className="font-sans text-sm sm:text-base text-[#111111]/75 max-w-md">
-                Select any numbered anchor on the 24L flat-lay to inspect compartment volume,
-                suspension geometry, and Fidlock® attachment hardware.
+                Scroll to watch the separated gear modules converge into the 24L chassis, or
+                select any pulsing anchor to inspect compartment specs and Fidlock® hardware.
               </p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              {/* Interactive Knolling Stage */}
+              {/* Interactive Multi-Layer Knolling Stage */}
               <motion.div
                 style={{ scale: knollingInspectScale }}
-                className="lg:col-span-7 relative bg-[#EFEFE9] border border-[#111111]/10 p-6 sm:p-10"
+                className="lg:col-span-7 relative bg-[#EFEFE9] border border-[#111111]/10 p-6 sm:p-10 overflow-hidden"
               >
+                <div className="flex items-center justify-between mb-4 font-mono text-[10px] tracking-[0.12em] uppercase text-[#111111]/60">
+                  <span>KNOLLING ASSEMBLY // {selectedColor.name}</span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 bg-[#4A523B] rounded-full animate-pulse" />
+                    SCROLL-SCRUBBED
+                  </span>
+                </div>
                 <div className="relative w-full max-w-[600px] mx-auto">
-                  <img
-                    src="/assets/fg-backpack-knolling.png"
-                    alt="Interactive PACK 01 compartment diagram"
-                    className="w-full h-auto block select-none"
-                    draggable={false}
+                  <KnollingStage
+                    colorway={selectedColor}
+                    assemblyProgress={hotspotAssembly}
+                    hotspots={HOTSPOTS}
+                    activeHotspotId={activeHotspot.id}
+                    onSelectHotspot={setActiveHotspot}
                   />
-
-                  {HOTSPOTS.map((spot) => {
-                    const isActive = activeHotspot.id === spot.id;
-                    return (
-                      <button
-                        key={spot.id}
-                        type="button"
-                        onClick={() => setActiveHotspot(spot)}
-                        style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-                        aria-label={`Inspect ${spot.title}`}
-                        className="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus:outline-none"
-                      >
-                        <span
-                          className={`relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 font-mono text-[11px] font-bold transition-all duration-200 ${
-                            isActive
-                              ? 'bg-[#4A523B] text-[#F6F6F3] scale-110 ring-4 ring-[#4A523B]/25'
-                              : 'bg-[#111111] text-[#F6F6F3] hover:bg-[#4A523B] hover:scale-105'
-                          }`}
-                        >
-                          {spot.code}
-                        </span>
-                      </button>
-                    );
-                  })}
                 </div>
               </motion.div>
 
@@ -362,13 +378,23 @@ export default function App() {
                       </span>
                     </div>
 
-                    <div>
-                      <h3 className="font-display text-3xl sm:text-4xl uppercase tracking-tight">
-                        {activeHotspot.title}
-                      </h3>
-                      <p className="font-mono text-xs uppercase tracking-wider text-[#111111]/60 mt-1">
-                        {activeHotspot.subtitle}
-                      </p>
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <h3 className="font-display text-3xl sm:text-4xl uppercase tracking-tight">
+                          {activeHotspot.title}
+                        </h3>
+                        <p className="font-mono text-xs uppercase tracking-wider text-[#111111]/60 mt-1">
+                          {activeHotspot.subtitle}
+                        </p>
+                      </div>
+                      <div className="w-16 h-16 shrink-0 bg-[#F6F6F3] border border-[#111111]/10 p-1.5 flex items-center justify-center">
+                        <img
+                          src={activeHotspot.gearImage}
+                          alt={activeHotspot.title}
+                          className="max-w-full max-h-full object-contain select-none"
+                          draggable={false}
+                        />
+                      </div>
                     </div>
 
                     <p className="font-sans text-sm sm:text-base leading-relaxed text-[#111111]/80">
@@ -579,13 +605,64 @@ export default function App() {
                 Fidlock® magnetic sternum strap, and lifetime structural warranty.
               </p>
 
-              <div className="bg-[#F6F6F3] border border-[#111111]/12 p-6 sm:p-8 flex items-center justify-center">
-                <img
-                  src="/assets/fg-backpack-knolling.png"
-                  alt="PACK 01 Olive Drab configuration"
-                  className="w-full max-w-[420px] h-auto block select-none"
-                  draggable={false}
-                />
+              <div className="bg-[#F6F6F3] border border-[#111111]/12 p-6 sm:p-8 flex flex-col items-center justify-center gap-6">
+                <div className="w-full flex items-center justify-between font-mono text-[10px] tracking-[0.12em] uppercase text-[#111111]/60">
+                  <span>CHASSIS // {selectedColor.name}</span>
+                  <span>{selectedColor.tag}</span>
+                </div>
+
+                <div className="relative w-full max-w-[300px] min-h-[340px] flex items-center justify-center">
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={selectedColor.id}
+                      src={selectedColor.image}
+                      alt={`PACK 01 ${selectedColor.name} configuration`}
+                      initial={{ opacity: 0, scale: 0.94 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.97 }}
+                      transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                      className="w-full h-auto block select-none"
+                      draggable={false}
+                    />
+                  </AnimatePresence>
+                </div>
+
+                {selectedAddons.length > 0 && (
+                  <div className="w-full pt-4 border-t border-[#111111]/10">
+                    <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#4A523B] mb-3">
+                      ATTACHED MODULES ({selectedAddons.length})
+                    </p>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <AnimatePresence>
+                        {selectedAddons.map((addonId) => {
+                          const addon = ADDONS.find((a) => a.id === addonId);
+                          if (!addon) return null;
+                          return (
+                            <motion.div
+                              key={addon.id}
+                              initial={{ opacity: 0, scale: 0.85 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.85 }}
+                              transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+                              className="flex items-center gap-2.5 px-2.5 py-2 bg-white border border-[#111111]/12"
+                            >
+                              <img
+                                src={addon.image}
+                                alt={addon.name}
+                                className="w-9 h-9 object-contain select-none"
+                                draggable={false}
+                              />
+                              <div className="font-mono text-[10px] leading-tight">
+                                <p className="font-semibold text-[#111111]">{addon.name}</p>
+                                <p className="text-[#4A523B]">+${addon.price}</p>
+                              </div>
+                            </motion.div>
+                          );
+                        })}
+                      </AnimatePresence>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 

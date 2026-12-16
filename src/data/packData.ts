@@ -5,10 +5,11 @@ export interface Hotspot {
   subtitle: string;
   description: string;
   specs: string[];
-  x: number; // percentage on fg-backpack-knolling.png
-  y: number; // percentage on fg-backpack-knolling.png
+  x: number; // percentage on knolling stage
+  y: number; // percentage on knolling stage
   addonPrice?: number;
   included: boolean;
+  gearImage: string;
 }
 
 export interface SpecCategory {
@@ -39,6 +40,15 @@ export interface AddonItem {
   name: string;
   spec: string;
   price: number;
+  image: string;
+}
+
+export interface Colorway {
+  id: 'olive' | 'obsidian' | 'sandstone';
+  name: string;
+  hex: string;
+  tag: string;
+  image: string;
 }
 
 export const HOTSPOTS: Hotspot[] = [
@@ -53,6 +63,7 @@ export const HOTSPOTS: Hotspot[] = [
     x: 49,
     y: 28,
     included: true,
+    gearImage: '/assets/gear-laptop.png',
   },
   {
     id: 'camera-cube',
@@ -66,6 +77,7 @@ export const HOTSPOTS: Hotspot[] = [
     y: 17,
     addonPrice: 45,
     included: false,
+    gearImage: '/assets/gear-camera-cube.png',
   },
   {
     id: 'bottle-pocket',
@@ -78,6 +90,7 @@ export const HOTSPOTS: Hotspot[] = [
     x: 13,
     y: 49,
     included: true,
+    gearImage: '/assets/gear-bottle.png',
   },
   {
     id: 'tech-pouch',
@@ -91,6 +104,7 @@ export const HOTSPOTS: Hotspot[] = [
     y: 77,
     addonPrice: 35,
     included: false,
+    gearImage: '/assets/gear-tech-pouch.png',
   },
 ];
 
@@ -222,18 +236,54 @@ export const REVIEWS: Review[] = [
     date: 'DEC 2026',
     quote:
       'Fits cleanly under regional jet seats while swallowing a full studio field kit. Zero dangling straps, zero noisy velcro, and the 1680D Cordura still looks brand new after 40 flights.',
-    loadout: 'Matte Black 24L + Full Modular Kit',
+    loadout: 'Obsidian Black 24L + Full Modular Kit',
   },
 ];
 
-export const COLORWAYS = [
-  { id: 'olive', name: 'OLIVE DRAB', hex: '#4A523B', tag: 'SIGNATURE' },
-  { id: 'black', name: 'MATTE BLACK', hex: '#181818', tag: 'STEALTH' },
-  { id: 'stone', name: 'SLATE STONE', hex: '#7C7E77', tag: 'LIMITED' },
+export const COLORWAYS: Colorway[] = [
+  {
+    id: 'olive',
+    name: 'OLIVE DRAB',
+    hex: '#4A523B',
+    tag: 'SIGNATURE',
+    image: '/assets/pack-olive.png',
+  },
+  {
+    id: 'obsidian',
+    name: 'OBSIDIAN BLACK',
+    hex: '#18181A',
+    tag: 'STEALTH',
+    image: '/assets/pack-obsidian.png',
+  },
+  {
+    id: 'sandstone',
+    name: 'SANDSTONE',
+    hex: '#9E9689',
+    tag: 'LIMITED',
+    image: '/assets/pack-sandstone.png',
+  },
 ];
 
 export const ADDONS: AddonItem[] = [
-  { id: 'camera-cube', name: 'Magnetic Camera Cube', spec: 'Fidlock Rail Mount • EVA', price: 45 },
-  { id: 'tech-pouch', name: 'Quick-Access Tech Pouch', spec: '840D Ballistic • YKK Zip', price: 35 },
-  { id: 'bottle-32', name: '32oz Matte Insulated Flask', spec: 'Double-Wall Steel', price: 28 },
+  {
+    id: 'camera-cube',
+    name: 'Magnetic Camera Cube',
+    spec: 'Fidlock Rail Mount • EVA',
+    price: 45,
+    image: '/assets/gear-camera-cube.png',
+  },
+  {
+    id: 'tech-pouch',
+    name: 'Quick-Access Tech Pouch',
+    spec: '840D Ballistic • YKK Zip',
+    price: 35,
+    image: '/assets/gear-tech-pouch.png',
+  },
+  {
+    id: 'bottle-32',
+    name: '32oz Matte Insulated Flask',
+    spec: 'Double-Wall Steel',
+    price: 28,
+    image: '/assets/gear-bottle.png',
+  },
 ];
