@@ -58,66 +58,68 @@ export default function App() {
   const [activePhase, setActivePhase] = useState<'HERO' | 'ASSEMBLE' | 'INSPECT'>('HERO');
 
   useMotionValueEvent(stageScroll, 'change', (v) => {
-    setIsLanded(v >= 0.7);
-    if (v < 0.32) {
+    setIsLanded(v >= 0.64);
+    if (v < 0.25) {
       setActivePhase('HERO');
-    } else if (v < 0.7) {
+    } else if (v < 0.6) {
       setActivePhase('ASSEMBLE');
     } else {
       setActivePhase('INSPECT');
     }
   });
 
-  // Phase 1 (0% - 35%): Hero headline & bottom bar fade out
-  const headlineOpacity = useTransform(stageScroll, [0, 0.14, 0.34], [1, 1, 0]);
-  const headlineY = useTransform(stageScroll, [0, 0.36], [0, -75]);
-  const headlineScale = useTransform(stageScroll, [0, 0.36], [1, 0.92]);
-  const heroBottomOpacity = useTransform(stageScroll, [0, 0.16, 0.3], [1, 0.9, 0]);
-  const heroBottomY = useTransform(stageScroll, [0, 0.3], [0, 24]);
+  // Phase 1 (0% - 25%): Knolling Hero — headline & bottom bar fade out as scroll begins
+  const headlineOpacity = useTransform(stageScroll, [0, 0.12, 0.25], [1, 1, 0]);
+  const headlineY = useTransform(stageScroll, [0, 0.26], [0, -75]);
+  const headlineScale = useTransform(stageScroll, [0, 0.26], [1, 0.92]);
+  const heroBottomOpacity = useTransform(stageScroll, [0, 0.12, 0.24], [1, 0.9, 0]);
+  const heroBottomY = useTransform(stageScroll, [0, 0.24], [0, 24]);
 
-  // Phase 2 (35% - 70%): Gear modules converge into backpack + Technical Callouts appear
-  const assemblyProgress = useTransform(stageScroll, [0.22, 0.68], [0, 1]);
-  const calloutProgress = useTransform(stageScroll, [0.32, 0.72], [0, 1]);
+  // Phase 2 (25% - 60%): Everything flies into the centered pack + Technical Callouts appear
+  const assemblyProgress = useTransform(stageScroll, [0.25, 0.59], [0, 1]);
+  const calloutProgress = useTransform(stageScroll, [0.26, 0.6], [0, 1]);
   const assemblyStatusOpacity = useTransform(
     stageScroll,
-    [0.28, 0.38, 0.62, 0.72],
+    [0.24, 0.3, 0.54, 0.61],
     [0, 1, 1, 0],
   );
-  const assemblyBarScale = useTransform(stageScroll, [0.28, 0.68], [0, 1]);
+  const assemblyBarScale = useTransform(stageScroll, [0.25, 0.59], [0, 1]);
 
-  // Phase 3 (70% - 100%): Assembled backpack lands ("lays") into the Interactive Hotspot & Colorway Configurator
-  const hotspotProgress = useTransform(stageScroll, [0.7, 0.86], [0, 1]);
-  const gridOpacity = useTransform(stageScroll, [0.28, 0.55, 0.85], [0, 0.65, 1]);
-  const pedestalOpacity = useTransform(stageScroll, [0.66, 0.84], [0, 1]);
-  const pedestalScale = useTransform(stageScroll, [0.66, 0.86], [0.94, 1]);
+  // Phase 3 (60% - 100%): Packed backpack glides down-left and lands ("locks") onto its studio pedestal
+  const hotspotProgress = useTransform(stageScroll, [0.76, 0.9], [0, 1]);
+  const gridOpacity = useTransform(stageScroll, [0.25, 0.55, 0.82], [0, 0.6, 1]);
+  const pedestalOpacity = useTransform(stageScroll, [0.6, 0.78], [0, 1]);
+  const pedestalScale = useTransform(stageScroll, [0.6, 0.82], [0.94, 1]);
 
-  // Backpack physical travel from Hero center -> Mid-scroll center -> Landed Left Pedestal (Desktop) or Upper Stage (Mobile)
+  // Backpack stays centered through 60%, then glides down-left onto the pedestal (60% - 82%) and locks
   const packStageX = useTransform(
     stageScroll,
-    [0, 0.64, 0.85, 1],
+    [0, 0.6, 0.82, 1],
     isDesktop ? ['0%', '0%', '-22.5%', '-22.5%'] : ['0%', '0%', '0%', '0%'],
   );
   const packStageY = useTransform(
     stageScroll,
-    [0, 0.32, 0.64, 0.85, 1],
-    isDesktop ? ['0vh', '-7vh', '-4vh', '1vh', '1vh'] : ['0vh', '-8vh', '-12vh', '-17vh', '-17vh'],
+    [0, 0.25, 0.6, 0.82, 0.86, 1],
+    isDesktop
+      ? ['0vh', '-4vh', '-3vh', '2.2vh', '1.2vh', '1.2vh']
+      : ['0vh', '-6vh', '-8vh', '-16.5vh', '-17vh', '-17vh'],
   );
   const packStageScale = useTransform(
     stageScroll,
-    [0, 0.35, 0.64, 0.85, 1],
-    isDesktop ? [1, 1.05, 1.08, 0.98, 0.98] : [1, 1.02, 0.96, 0.74, 0.74],
+    [0, 0.25, 0.6, 0.82, 1],
+    isDesktop ? [1, 1.04, 1.07, 0.98, 0.98] : [1, 1.02, 0.98, 0.74, 0.74],
   );
 
-  // Landed Interactive Panel (slides in alongside the landed backpack at 68% - 86%)
-  const panelOpacity = useTransform(stageScroll, [0.66, 0.84], [0, 1]);
+  // Landed Interactive Panel (slides in alongside the landed backpack at 64% - 82%)
+  const panelOpacity = useTransform(stageScroll, [0.64, 0.82], [0, 1]);
   const panelX = useTransform(
     stageScroll,
-    [0.66, 0.86],
+    [0.64, 0.82],
     isDesktop ? [48, 0] : [0, 0],
   );
   const panelY = useTransform(
     stageScroll,
-    [0.66, 0.86],
+    [0.64, 0.82],
     isDesktop ? [0, 0] : [48, 0],
   );
 

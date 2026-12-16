@@ -12,15 +12,17 @@ interface GearLayerConfig {
   src: string;
   alt: string;
   className: string;
-  // Mid-flight curved arc waypoint (at assemblyProgress = 0.45)
-  arcX: number;
-  arcY: number;
+  // Staggered entry window within assemblyProgress [0..1]
+  startAt: number;
+  endAt: number;
+  // Mid-flight curved arc waypoint (relative to element's own size)
+  arcX: string;
+  arcY: string;
   arcRotate: number;
-  // Final tucked compartment target (at assemblyProgress = 1)
-  tuckX: number;
-  tuckY: number;
+  // Final tucked compartment target inside the backpack (relative to element's own size)
+  tuckX: string;
+  tuckY: string;
   tuckRotate: number;
-  tuckScale: number;
   depth: number;
 }
 
@@ -31,13 +33,14 @@ const GEAR_LAYERS: GearLayerConfig[] = [
     src: '/assets/gear-laptop.png',
     alt: '16-inch aluminum workstation laptop',
     className: 'left-[1%] top-[7.5%] w-[24.2%]',
-    arcX: 62,
-    arcY: -38,
+    startAt: 0.0,
+    endAt: 0.74,
+    arcX: '48%',
+    arcY: '-18%',
     arcRotate: -9,
-    tuckX: 155,
-    tuckY: 42,
+    tuckX: '144%',
+    tuckY: '101%',
     tuckRotate: -4,
-    tuckScale: 0.68,
     depth: 1.55,
   },
   {
@@ -46,13 +49,14 @@ const GEAR_LAYERS: GearLayerConfig[] = [
     src: '/assets/gear-bottle.png',
     alt: '32oz matte black insulated flask',
     className: 'left-[7.5%] top-[34.5%] w-[9.8%]',
-    arcX: 34,
-    arcY: -22,
+    startAt: 0.05,
+    endAt: 0.79,
+    arcX: '110%',
+    arcY: '-16%',
     arcRotate: 8,
-    tuckX: 120,
-    tuckY: 24,
+    tuckX: '302%',
+    tuckY: '19%',
     tuckRotate: 3,
-    tuckScale: 0.72,
     depth: 1.35,
   },
   {
@@ -61,13 +65,14 @@ const GEAR_LAYERS: GearLayerConfig[] = [
     src: '/assets/gear-tech-pouch.png',
     alt: 'Quick-access ballistic tech pouch',
     className: 'left-[1.2%] top-[68.5%] w-[24.1%]',
-    arcX: 48,
-    arcY: 18,
+    startAt: 0.1,
+    endAt: 0.84,
+    arcX: '46%',
+    arcY: '-20%',
     arcRotate: 10,
-    tuckX: 150,
-    tuckY: -56,
+    tuckX: '144%',
+    tuckY: '-98%',
     tuckRotate: 4,
-    tuckScale: 0.7,
     depth: 1.75,
   },
   {
@@ -76,13 +81,14 @@ const GEAR_LAYERS: GearLayerConfig[] = [
     src: '/assets/gear-camera-cube.png',
     alt: 'Rangefinder camera module',
     className: 'left-[72.8%] top-[9.2%] w-[20.2%]',
-    arcX: -56,
-    arcY: -34,
+    startAt: 0.08,
+    endAt: 0.82,
+    arcX: '-58%',
+    arcY: '25%',
     arcRotate: 11,
-    tuckX: -158,
-    tuckY: 54,
+    tuckX: '-173%',
+    tuckY: '164%',
     tuckRotate: 5,
-    tuckScale: 0.7,
     depth: 1.65,
   },
   {
@@ -90,13 +96,14 @@ const GEAR_LAYERS: GearLayerConfig[] = [
     src: '/assets/gear-headphones.png',
     alt: 'Matte black studio headphones',
     className: 'left-[74.8%] top-[29.5%] w-[23.8%]',
-    arcX: -62,
-    arcY: -16,
+    startAt: 0.14,
+    endAt: 0.88,
+    arcX: '-55%',
+    arcY: '-18%',
     arcRotate: -10,
-    tuckX: -164,
-    tuckY: 18,
+    tuckX: '-163%',
+    tuckY: '-10%',
     tuckRotate: -4,
-    tuckScale: 0.68,
     depth: 1.45,
   },
   {
@@ -104,13 +111,14 @@ const GEAR_LAYERS: GearLayerConfig[] = [
     src: '/assets/gear-notebook.png',
     alt: 'Field notebook, GaN charger, and pen',
     className: 'left-[74.5%] top-[61.5%] w-[17.7%]',
-    arcX: -54,
-    arcY: 22,
+    startAt: 0.18,
+    endAt: 0.94,
+    arcX: '-65%',
+    arcY: '-16%',
     arcRotate: -9,
-    tuckX: -154,
-    tuckY: -52,
+    tuckX: '-200%',
+    tuckY: '-71%',
     tuckRotate: -4,
-    tuckScale: 0.7,
     depth: 1.8,
   },
 ];
@@ -130,35 +138,41 @@ function KnollingGearLayer({
   mouseY,
   isHighlighted,
 }: KnollingGearLayerProps) {
-  // Smooth 4-keyframe curved trajectory into the backpack
+  const span = layer.endAt - layer.startAt;
+  const t0 = layer.startAt;
+  const tMid = layer.startAt + span * 0.42;
+  const tNear = layer.startAt + span * 0.82;
+  const tEnd = layer.endAt;
+
+  // Smooth 4-keyframe curved trajectory physically into the backpack's open compartment
   const tx = useTransform(
     assemblyProgress,
-    [0, 0.45, 0.85, 1],
-    [0, layer.arcX, layer.tuckX * 0.96, layer.tuckX],
+    [t0, tMid, tNear, tEnd],
+    ['0%', layer.arcX, layer.tuckX, layer.tuckX],
   );
   const ty = useTransform(
     assemblyProgress,
-    [0, 0.45, 0.85, 1],
-    [0, layer.arcY, layer.tuckY * 0.92, layer.tuckY],
+    [t0, tMid, tNear, tEnd],
+    ['0%', layer.arcY, layer.tuckY, layer.tuckY],
   );
   const rot = useTransform(
     assemblyProgress,
-    [0, 0.45, 0.85, 1],
+    [t0, tMid, tNear, tEnd],
     [0, layer.arcRotate, layer.tuckRotate, layer.tuckRotate],
   );
   const scl = useTransform(
     assemblyProgress,
-    [0, 0.45, 0.85, 1],
-    [1, 0.92, layer.tuckScale, layer.tuckScale * 0.9],
+    [t0, tMid, tNear, tEnd],
+    [1, 0.88, 0.42, 0.25],
   );
   const layerOpacity = useTransform(
     assemblyProgress,
-    [0, 0.68, 0.9, 1],
-    [1, 0.96, 0.35, 0],
+    [t0, tMid, tNear, tEnd],
+    [1, 0.98, 0.45, 0],
   );
 
   // Mouse parallax fades out as items tuck into the pack
-  const parallaxWeight = useTransform(assemblyProgress, [0, 0.6], [1, 0]);
+  const parallaxWeight = useTransform(assemblyProgress, [t0, tMid + 0.1], [1, 0]);
   const mx = useTransform(() =>
     mouseX ? mouseX.get() * layer.depth * parallaxWeight.get() : 0,
   );
@@ -216,10 +230,27 @@ export function KnollingStage({
   activeHotspotId,
   onSelectHotspot,
 }: KnollingStageProps) {
-  const packScale = useTransform(assemblyProgress, [0, 0.55, 1], [1, 1.07, 1.12]);
-  const packY = useTransform(assemblyProgress, [0, 0.55, 1], [0, -6, 0]);
-  const shadowOpacity = useTransform(assemblyProgress, [0, 0.5, 1], [0.06, 0.14, 0.2]);
-  const shadowScale = useTransform(assemblyProgress, [0, 1], [0.85, 1.08]);
+  // Subtle spring "packed" pulse/thump on the backpack as the last item enters (0.86 -> 1.0)
+  const packScale = useTransform(
+    assemblyProgress,
+    [0, 0.45, 0.84, 0.92, 0.97, 1],
+    [1, 1.05, 1.07, 1.13, 1.05, 1.07],
+  );
+  const packY = useTransform(
+    assemblyProgress,
+    [0, 0.45, 0.84, 0.92, 0.97, 1],
+    [0, -6, -4, 5, -2, 0],
+  );
+  const shadowOpacity = useTransform(
+    assemblyProgress,
+    [0, 0.5, 0.92, 1],
+    [0.06, 0.14, 0.24, 0.2],
+  );
+  const shadowScale = useTransform(
+    assemblyProgress,
+    [0, 0.84, 0.92, 1],
+    [0.85, 1.02, 1.14, 1.08],
+  );
 
   const mxPack = useTransform(() => (mouseX ? mouseX.get() * 0.7 : 0));
   const myPack = useTransform(() => (mouseY ? mouseY.get() * 0.7 : 0));
